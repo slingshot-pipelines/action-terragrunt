@@ -2,6 +2,9 @@ name: Execute Terragrunt
 description: ""
 
 inputs:
+  github-token:
+    description: The github token to use
+    required: false
   working-directory:
     description: The directory to run the command from
     required: true
@@ -27,6 +30,7 @@ runs:
         tg_command: ${{ inputs.command }}
         tg_comment: 0
         tg_output_capture: 1
+        github_token: ${{ inputs.github-token }}
     -
       name: Parse result
       id: parse-result
