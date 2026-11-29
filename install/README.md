@@ -4,10 +4,10 @@
 
 <!-- AUTO-DOC-INPUT:START - Do not remove or modify this section -->
 
-|       INPUT        |  TYPE  | REQUIRED | DEFAULT |    DESCRIPTION     |
-|--------------------|--------|----------|---------|--------------------|
-| TERRAFORM_VERSION  | string |  false   |         | Terraform version  |
-| TERRAGRUNT_VERSION | string |  false   |         | Terragrunt version |
+|       INPUT        |  TYPE  | REQUIRED |  DEFAULT   |    DESCRIPTION     |
+|--------------------|--------|----------|------------|--------------------|
+| TERRAFORM_VERSION  | string |  false   | `"latest"` | Terraform version  |
+| TERRAGRUNT_VERSION | string |  false   | `"latest"` | Terragrunt version |
 
 <!-- AUTO-DOC-INPUT:END -->
 
