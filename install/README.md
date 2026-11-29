@@ -6,8 +6,8 @@
 
 |       INPUT        |  TYPE  | REQUIRED | DEFAULT |    DESCRIPTION     |
 |--------------------|--------|----------|---------|--------------------|
-| TERRAFORM_VERSION  | string |  false   |         | Terraform version  |
-| TERRAGRUNT_VERSION | string |  false   |         | Terragrunt version |
+| TERRAFORM_VERSION  | string |  false   | latest  | Terraform version  |
+| TERRAGRUNT_VERSION | string |  false   | latest  | Terragrunt version |
 
 <!-- AUTO-DOC-INPUT:END -->
 

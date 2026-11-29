@@ -5,9 +5,11 @@ inputs:
   TERRAGRUNT_VERSION:
     description: Terragrunt version
     required: false
+    default: latest
   TERRAFORM_VERSION:
     description: Terraform version
     required: false
+    default: latest
 
 runs:
   using: composite
