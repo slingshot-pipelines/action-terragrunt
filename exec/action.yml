@@ -59,38 +59,68 @@ runs:
             '',
           ]
 
-          const planRegex = new RegExp('.*\\[(\.terragrunt-stack\\/)?(?<unit>[^\\]]+)\\] Plan: (?<add>[0-9]+) to add, (?<change>[0-9]+) to change, (?<destroy>[0-9]+) to destroy\..*');
+          // Matches the unit prefix and the raw summary, e.g.
+          //   [.terragrunt-stack/routes] Plan: 1 to import, 13 to add, 0 to change, 0 to destroy.
+          // The counts are parsed separately so that optional segments
+          // (`to import`, `to forget`, ...) don't break the match.
+          const planRegex = /\[(?:\.terragrunt-stack\/)?(?<unit>[^\]]+)\] Plan: (?<counts>.*)$/;
+          const countRegex = /(?<n>[0-9]+) to (?<kind>[a-z]+)/g;
 
           const summaries = [];
+          let unparsedPlanLines = 0;
           for (let line of actionOutput.split('\n')) {
-            const matches = line.match(planRegex)
+            if (!line.includes('Plan:')) {
+              continue;
+            }
+
+            const matches = line.match(planRegex);
+            const counts = {};
             if (matches) {
+              for (const count of matches.groups.counts.matchAll(countRegex)) {
+                counts[count.groups.kind] = count.groups.n;
+              }
+            }
+
+            if (matches && 'add' in counts && 'change' in counts && 'destroy' in counts) {
               summaries.push({
                 unit: matches.groups.unit,
-                add: matches.groups.add,
-                change: matches.groups.change,
-                destroy: matches.groups.destroy,
-              })
+                import: counts.import ?? '0',
+                add: counts.add,
+                change: counts.change,
+                destroy: counts.destroy,
+              });
+            } else {
+              unparsedPlanLines++;
             }
           }
 
           if (succeeded) {
-            let planOverview;
-            if (summaries.length == 0) {
+            if (summaries.length == 0 && unparsedPlanLines == 0) {
               commentLines.push(
                 `Overview: No changes`,
                 '',
               );
             } else {
-              commentLines.push(
-                '',
-                '| Unit | Add | Change | Destroy |',
-                '| ---- | --- | --- | --- |',
-              )
-              
-              for (const summary of summaries) {
+              if (summaries.length > 0) {
+                // Only show the import column when something is being imported.
+                const showImport = summaries.some((s) => s.import != '0');
                 commentLines.push(
-                  `| ${summary.unit} | ${summary.add} | ${summary.change} | ${summary.destroy} |`,
+                  '',
+                  `| Unit | ${showImport ? 'Import | ' : ''}Add | Change | Destroy |`,
+                  `| ---- | ${showImport ? '--- | ' : ''}--- | --- | --- |`,
+                )
+
+                for (const summary of summaries) {
+                  commentLines.push(
+                    `| ${summary.unit} | ${showImport ? `${summary.import} | ` : ''}${summary.add} | ${summary.change} | ${summary.destroy} |`,
+                  )
+                }
+              }
+
+              if (unparsedPlanLines > 0) {
+                commentLines.push(
+                  '',
+                  `⚠️ ${unparsedPlanLines} plan summary line(s) could not be parsed. See the full logs below.`,
                 )
               }
             }
