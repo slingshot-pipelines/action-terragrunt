@@ -21,10 +21,10 @@ runs:
     -
       name: Fetch app token
       id: fetch-app-token
-      uses: actions/create-github-app-token@v2
+      uses: actions/create-github-app-token@v3
       if: ${{ inputs.APP_CLIENT_ID != '' && inputs.APP_PRIVATE_KEY != '' }}
       with:
-        app-id: ${{ inputs.APP_CLIENT_ID }}
+        client-id: ${{ inputs.APP_CLIENT_ID }}
         private-key: ${{ inputs.APP_PRIVATE_KEY }}
     -
       name: Format Terragrunt unit files
